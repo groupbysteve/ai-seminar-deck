@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI로 랜딩페이지 잘 만드는 법 — 강의 데크</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    /* ============================================================
+       TOKENS — groupby
+       ============================================================ */
+    :root {
+      --gray-w: #FFFFFF;
+      --gray-50: #F7F8F7;
+      --gray-100: #ECEEED;
+      --gray-200: #DEE3E1;
+      --gray-300: #C8D0CD;
+      --gray-400: #A8B3AF;
+      --gray-500: #85938E;
+      --gray-600: #66706D;
+      --gray-700: #444B48;
+      --gray-800: #2C302F;
+      --gray-900: #1B1D1C;
+      --gray-950: #0C0D0D;
+
+      --primary: #00C28E;
+      --primary2: #B4EDD4;
+      --primary3: #E7F4F1;
+      --primary4: #005229;
+      --primary5: #009D59;
+      --primary6: #F0FDF4;
+
+      --secondary: #3B82F6;
+      --alert: #E8453C;
+      --orange: #FF8B64;
+
+      --fw-regular: 400;
+      --fw-medium: 500;
+      --fw-semi: 600;
+      --fw-bold: 700;
+      --fw-extra: 800;
+
+      --r-pill: 50px;
+      --r-modal: 24px;
+      --r-surface: 16px;
+      --r-btn: 12px;
+      --r-input: 8px;
+      --r-tag: 6px;
+      --r-badge: 4px;
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      height: 100%; width: 100%;
+      overflow: hidden;
+      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--gray-900);
+      background: var(--gray-950);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, h5, p { margin: 0; }
+    code {
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      padding: 2px 8px;
+      background: var(--primary3);
+      color: var(--primary5);
+      border-radius: 6px;
+    }
+
+    /* ============================================================
+       DECK CONTAINER
+       ============================================================ */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 100px;
+      background: var(--gray-w);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(30px);
+      transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      z-index: 2;
+    }
+    .slide.prev {
+      transform: translateX(-30px);
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .slide { padding: 40px 24px; }
+    }
+
+    /* ============================================================
+       SLIDE TYPOGRAPHY
+       ============================================================ */
+    .slide-eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary5);
+      padding: 6px 14px;
+      background: var(--primary3);
+      border-radius: var(--r-pill);
+      margin-bottom: 32px;
+    }
+    .slide h1 {
+      font-size: clamp(40px, 7vw, 88px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--gray-950);
+    }
+    .slide h2 {
+      font-size: clamp(32px, 4.5vw, 56px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.018em;
+      color: var(--gray-950);
+      margin-bottom: 32px;
+    }
+    .slide h3 {
+      font-size: clamp(20px, 2.2vw, 28px);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--gray-950);
+      margin-bottom: 12px;
+    }
+    .slide .lead {
+      font-size: clamp(18px, 1.8vw, 24px);
+      line-height: 1.55;
+      color: var(--gray-700);
+      max-width: 800px;
+    }
+    .slide .accent {
+      background: linear-gradient(120deg, var(--primary) 0%, var(--primary5) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+    .slide .body-text {
+      font-size: clamp(16px, 1.4vw, 20px);
+      line-height: 1.6;
+      color: var(--gray-700);
+    }
+
+    /* ============================================================
+       SLIDE LAYOUTS
+       ============================================================ */
+
+    /* Cover slide */
+    .slide-cover {
+      background: linear-gradient(180deg, var(--gray-w) 0%, var(--primary6) 100%);
+      text-align: center;
+    }
+    .slide-cover h1 {
+      font-size: clamp(48px, 8vw, 104px);
+      margin-bottom: 24px;
+    }
+    .slide-cover .lead { margin: 0 auto 48px; font-size: clamp(20px, 2vw, 28px); }
+    .slide-cover .meta {
+      display: inline-flex;
+      gap: 32px;
+      font-size: 16px;
+      color: var(--gray-600);
+    }
+
+    /* Section divider */
+    .slide-divider {
+      background: var(--gray-950);
+      color: var(--gray-w);
+      text-align: center;
+    }
+    .slide-divider h2 {
+      font-size: clamp(48px, 7vw, 88px);
+      color: var(--gray-w);
+      margin-bottom: 24px;
+    }
+    .slide-divider .part-number {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--primary);
+      margin-bottom: 24px;
+    }
+    .slide-divider .lead { color: var(--gray-300); margin: 0 auto; }
+
+    /* Big principle slide */
+    .slide-principle {
+      text-align: center;
+    }
+    .slide-principle h2 {
+      font-size: clamp(36px, 5vw, 64px);
+      max-width: 1000px;
+      margin: 0 auto;
+      line-height: 1.2;
+    }
+    .slide-principle .lead { margin: 32px auto 0; }
+
+    /* Bullets */
+    .bullet-list {
+      list-style: none;
+      padding: 0;
+      margin: 32px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .bullet-list > li {
+      position: relative;
+      padding-left: 40px;
+      font-size: clamp(17px, 1.5vw, 22px);
+      line-height: 1.5;
+      color: var(--gray-800);
+    }
+    .bullet-list > li::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 13px;
+      width: 16px; height: 3px;
+      background: var(--primary);
+      border-radius: 3px;
+    }
+    .bullet-list > li strong { color: var(--gray-950); font-weight: 700; }
+    .bullet-list .sub {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.85em;
+      color: var(--gray-600);
+      font-weight: 400;
+    }
+
+    /* Numbered steps */
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 32px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .step-list > li {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 20px 24px;
+      background: var(--gray-50);
+      border-radius: var(--r-surface);
+      font-size: clamp(16px, 1.4vw, 20px);
+      line-height: 1.5;
+    }
+    .step-list .step-num {
+      flex-shrink: 0;
+      width: 40px; height: 40px;
+      background: var(--primary);
+      color: var(--gray-w);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .step-list .step-content strong { color: var(--gray-950); }
+
+    /* Two column */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 32px;
+    }
+    @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+    .col-card {
+      padding: 32px;
+      background: var(--gray-50);
+      border-radius: var(--r-modal);
+      border: 1px solid var(--gray-200);
+    }
+    .col-card.dark {
+      background: var(--gray-950);
+      color: var(--gray-w);
+      border-color: var(--gray-950);
+    }
+    .col-card.dark h3 { color: var(--gray-w); }
+    .col-card.dark .col-desc { color: var(--gray-300); }
+    .col-card h3 {
+      font-size: clamp(20px, 2vw, 28px);
+      margin-bottom: 12px;
+    }
+    .col-card .col-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 4px 12px;
+      background: var(--primary3);
+      color: var(--primary5);
+      border-radius: var(--r-pill);
+      margin-bottom: 16px;
+    }
+    .col-card.dark .col-tag {
+      background: rgba(0,194,142,0.2);
+      color: var(--primary);
+    }
+    .col-card .col-desc {
+      font-size: clamp(15px, 1.3vw, 18px);
+      line-height: 1.6;
+      color: var(--gray-700);
+    }
+    .col-card ul {
+      margin: 16px 0 0;
+      padding-left: 20px;
+      font-size: clamp(14px, 1.2vw, 16px);
+      line-height: 1.7;
+    }
+    .col-card.dark ul { color: var(--gray-300); }
+
+    /* Comparison table */
+    .comp-table {
+      width: 100%;
+      margin-top: 24px;
+      border-collapse: collapse;
+      font-size: clamp(15px, 1.3vw, 19px);
+    }
+    .comp-table th, .comp-table td {
+      padding: 18px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+      line-height: 1.5;
+    }
+    .comp-table th {
+      background: var(--gray-50);
+      font-weight: 700;
+      color: var(--gray-950);
+    }
+    .comp-table .bad { color: var(--alert); font-weight: 500; }
+    .comp-table .good { color: var(--primary5); font-weight: 600; }
+
+    /* Big quote */
+    .big-quote {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 40px;
+      text-align: center;
+    }
+    .big-quote::before {
+      content: '“';
+      position: absolute;
+      top: -40px; left: 0;
+      font-size: 120px;
+      color: var(--primary2);
+      font-family: Georgia, serif;
+      line-height: 1;
+    }
+    .big-quote q {
+      display: block;
+      font-size: clamp(28px, 3.5vw, 48px);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--gray-950);
+      quotes: none;
+    }
+    .big-quote q::before, .big-quote q::after { content: ''; }
+    .big-quote cite {
+      display: block;
+      margin-top: 24px;
+      font-size: 16px;
+      font-style: normal;
+      color: var(--gray-600);
+      font-weight: 500;
+    }
+
+    /* Flow diagram */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 32px auto 0;
+      max-width: 700px;
+    }
+    .flow-step {
+      padding: 20px 28px;
+      background: var(--gray-w);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--r-surface);
+      font-size: clamp(17px, 1.5vw, 22px);
+      font-weight: 600;
+      text-align: center;
+      color: var(--gray-900);
+      transition: border-color 200ms, transform 200ms;
+    }
+    .flow-step.active {
+      border-color: var(--primary);
+      background: var(--primary6);
+      transform: scale(1.02);
+    }
+    .flow-step .step-tag {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--primary5);
+      margin-bottom: 4px;
+    }
+    .flow-arrow {
+      text-align: center;
+      font-size: 24px;
+      color: var(--gray-400);
+      line-height: 1;
+    }
+
+    /* Highlight box */
+    .highlight-box {
+      padding: 28px 32px;
+      background: linear-gradient(135deg, var(--primary6) 0%, var(--gray-w) 100%);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--r-surface);
+      margin-top: 32px;
+      font-size: clamp(17px, 1.5vw, 22px);
+      line-height: 1.55;
+      color: var(--gray-800);
+    }
+    .highlight-box strong { color: var(--primary5); font-weight: 800; }
+
+    /* Stat grid */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 32px;
+    }
+    @media (max-width: 768px) { .stat-grid { grid-template-columns: 1fr; } }
+    .stat-card {
+      padding: 32px 24px;
+      background: var(--gray-50);
+      border-radius: var(--r-surface);
+      text-align: center;
+    }
+    .stat-num {
+      font-size: clamp(40px, 5vw, 72px);
+      font-weight: 800;
+      color: var(--primary5);
+      line-height: 1;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .stat-label {
+      font-size: 16px;
+      color: var(--gray-700);
+      font-weight: 600;
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      padding: 28px 32px;
+      background: var(--gray-50);
+      border-radius: var(--r-surface);
+      margin-top: 32px;
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+      font-size: clamp(14px, 1.2vw, 17px);
+      line-height: 2;
+      color: var(--gray-800);
+    }
+    .checklist li::before { content: '☐ '; color: var(--gray-500); margin-right: 4px; }
+    .checklist .arrow { color: var(--primary5); margin-left: 16px; }
+
+    /* CTA-style link */
+    .demo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      background: var(--gray-950);
+      color: var(--gray-w);
+      border-radius: var(--r-btn);
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 150ms;
+      font-size: 16px;
+    }
+    .demo-link:hover { background: var(--primary5); }
+    .demo-link::after { content: '↗'; }
+
+    /* ============================================================
+       DECK CONTROLS
+       ============================================================ */
+    .deck-controls {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: var(--r-pill);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      z-index: 100;
+      opacity: 0.4;
+      transition: opacity 200ms;
+    }
+    .deck-controls:hover { opacity: 1; }
+    .nav-btn {
+      width: 36px; height: 36px;
+      border: none;
+      background: var(--gray-100);
+      color: var(--gray-800);
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 150ms;
+    }
+    .nav-btn:hover { background: var(--gray-200); }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-700);
+      min-width: 56px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gray-100);
+      z-index: 100;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .help-hint {
+      position: fixed;
+      top: 16px; right: 16px;
+      font-size: 12px;
+      color: var(--gray-500);
+      background: rgba(255,255,255,0.9);
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      z-index: 100;
+      pointer-events: none;
+    }
+    .help-hint kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-300);
+      border-radius: 4px;
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="help-hint"><kbd>←</kbd> <kbd>→</kbd> 또는 <kbd>Space</kbd> 로 슬라이드 이동</div>
+
+  <div class="deck" id="deck">
+
+    <!-- ============= 1. COVER ============= -->
+    <section class="slide slide-cover active">
+      <div class="slide-inner">
+        <h1>AI 딸깍,<br/><span class="accent">랜딩페이지 1시간 안에</span></h1>
+        <p class="lead">외주 없이, 디자이너 없이. 그룹바이 디자인 시스템으로 LP를 뽑는 법</p>
+        <div class="meta">
+          <span>그룹바이 사내 세미나</span>
+          <span>·</span>
+          <span>2026</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 2. AGENDA ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Agenda</span>
+        <h2>오늘 다룰 내용</h2>
+        <ul class="step-list">
+          <li><div class="step-num">1</div><div class="step-content"><strong>랜딩페이지란 무엇인가</strong> — 본질·구조·전략</div></li>
+          <li><div class="step-num">2</div><div class="step-content"><strong>AI로 랜딩페이지, 8할이 기획</strong> — AI 이전 단계의 사고법</div></li>
+          <li><div class="step-num">3</div><div class="step-content"><strong>꼭 숙지해야 할 것</strong> — Showing, CTA, 카피 원칙</div></li>
+          <li><div class="step-num">4</div><div class="step-content"><strong>AI로 랜딩페이지 뽑기 실무</strong> — 6 레이어 체크리스트</div></li>
+          <li><div class="step-num">5</div><div class="step-content"><strong>제작 예시 + 성과 분석</strong> — 실제 결과물 & 측정</div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 3. PART 1 DIVIDER ============= -->
+    <section class="slide slide-divider">
+      <div class="slide-inner">
+        <div class="part-number">PART 1</div>
+        <h2>랜딩페이지란<br/>무엇인가</h2>
+        <p class="lead">본질을 다지지 않으면, AI도 평균만 뽑는다.</p>
+      </div>
+    </section>
+
+    <!-- ============= 4. LP 정의 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Definition</span>
+        <h2>Landing Page<br/>= 처음 <span class="accent">진입(landing)</span>하는 페이지</h2>
+        <p class="lead">말 그대로 우리의 타겟이 우리의 서비스에 처음 진입하는 페이지.</p>
+        <div class="highlight-box">
+          <strong>랜딩페이지에는 반드시 목적이 있어야 한다.</strong><br/>
+          궁극적인 목적은 단 하나 — <strong>행동 전환</strong>.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 5. 고려해야 할 것 — 타겟 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Consideration</span>
+        <h2>가장 먼저 고려할 것 — <span class="accent">타겟</span></h2>
+        <p class="lead">이 랜딩페이지가 타겟하는 대상은 누구인가?</p>
+        <ul class="bullet-list">
+          <li><strong>구체적인 페르소나</strong><span class="sub">막연한 "20대 직장인" X — "구직 3개월차 3년 경력 개발자"</span></li>
+          <li><strong>그들이 진입하는 상황</strong><span class="sub">모바일? 데스크탑? 광고 보고 들어옴? 어떤 광고? 검색해서 들어옴?</span></li>
+          <li><strong>그들의 머릿속 생각</strong><span class="sub">구직 중? 재직 중인데 연봉 인상에 관심? 무엇에 답답함을 느낌?</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 6. 3대 큰 틀 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">3 Big Pillars</span>
+        <h2>LP 제작의 <span class="accent">3대 큰 틀</span></h2>
+        <ul class="step-list">
+          <li><div class="step-num">1</div><div class="step-content"><strong>타겟 유저의 문제 의식 공감</strong><br/><span style="color: var(--gray-600); font-size: 0.9em;">"내 얘긴데?" 라는 반응을 만들기</span></div></li>
+          <li><div class="step-num">2</div><div class="step-content"><strong>타겟 유저가 반응할 보상</strong> (솔루션, 핵심 가치)<br/><span style="color: var(--gray-600); font-size: 0.9em;">"이 보상을 얻을 수 있다고?"</span></div></li>
+          <li><div class="step-num">3</div><div class="step-content"><strong>행동 전환을 위한 설계</strong> + <strong>"행동하지 않아야 할 이유" 제거</strong><br/><span style="color: var(--gray-600); font-size: 0.9em;">설득 콘텐츠 · CTA 배치 · social proof · 허들 제거</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 7. 동기부여 지점 ============= -->
+    <section class="slide slide-principle">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Strategy</span>
+        <h2>타겟은 <span class="accent">"동기부여 지점"</span> 에서<br/>이미 후킹된 채 들어온다.</h2>
+        <p class="lead">그 동기부여 지점을 시작으로 행동 전환까지 이끄는 것 — 이것이 LP의 본질.</p>
+      </div>
+    </section>
+
+    <!-- ============= 8. 1순위 전략 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Top Priority</span>
+        <h2>최상단 1순위 전략</h2>
+        <div class="highlight-box" style="font-size: clamp(20px, 1.8vw, 28px);">
+          <strong>"궁금증 증폭"</strong> + <strong>"소구 메시지 강력 어필"</strong>
+        </div>
+        <p class="body-text" style="margin-top: 24px;">
+          유저는 광고를 보고 궁금증을 가진 채 들어왔다. 그들의 현재 동기부여는 <strong>"소구 메시지에 대한 궁금증"</strong>.<br/>
+          → 들어오자마자 궁금증을 해소하고, 동기부여를 극대화해야 한다.
+        </p>
+        <div class="highlight-box" style="background: var(--gray-50); border-left-color: var(--gray-400); margin-top: 16px;">
+          <strong style="color: var(--gray-800);">예시.</strong> "스타트업에게 매력적인 스카우트 제안 받아봐!" 광고에 궁금증
+          → 들어와서 최상단에 <strong style="color: var(--primary5);">"스카우트"에 대한 궁금증 해소 + 동기부여 끌올</strong> 내용이 있어야 한다.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 9. 상단 50% 룰 ============= -->
+    <section class="slide slide-principle">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">First Impression</span>
+        <h2>유입된 유저는 평균적으로<br/><span class="accent">윗 부분 50%</span>를 보고 이탈한다.</h2>
+        <div class="stat-grid" style="max-width: 800px; margin-left: auto; margin-right: auto;">
+          <div class="stat-card">
+            <div class="stat-num">50%</div>
+            <div class="stat-label">평균 이탈 지점</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">8~15<span style="font-size: 0.4em;">초</span></div>
+            <div class="stat-label">모바일 체류 시간</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">3<span style="font-size: 0.4em;">초</span></div>
+            <div class="stat-label">Hero 판단 시간</div>
+          </div>
+        </div>
+        <p class="lead" style="margin: 32px auto 0;">→ 상단 50%에 가장 중요한 가치를 <strong style="color: var(--gray-950);">심플하게</strong> 모두 넣어라.</p>
+      </div>
+    </section>
+
+    <!-- ============= 10. 섹션 1 - 궁금증 해소 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Section 1</span>
+        <h2><span class="accent">"궁금증 해소 + 동기부여 끌올"</span> 섹션</h2>
+        <ul class="bullet-list">
+          <li>1지면에 우리 솔루션의 <strong>핵심 가치가 가장 잘 요약된 Title 메시지</strong></li>
+          <li><strong>문제의식 공감</strong> or <strong>궁금증 해소 솔루션 설명</strong>으로 동기부여 끌올</li>
+          <li>솔루션 디테일보단, <strong>유저가 얻을 가치 중심</strong>의 핵심 요약 열거</li>
+          <li>체류시간이 길수록 → 원하는 행동을 할 가능성 ↑</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 11. 섹션 2 - MECE 설명 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Section 2</span>
+        <h2>유저가 얻을 <span class="accent">보상에 대한 MECE 설명</span></h2>
+        <p class="lead">"오 이런 보상을 얻을 수 있다고? 어떻게 얻는 거지?"</p>
+        <div class="highlight-box">
+          → 보상을 얻는 <strong>과정·방법</strong>에 대한 구체적 설명. <strong>Showing 전략.</strong>
+        </div>
+        <h3 style="margin-top: 32px;">예시 — 그룹바이 스카우트 밸류를 쪼개면?</h3>
+        <ul class="bullet-list">
+          <li>구직조건에 딱 맞는 제안!</li>
+          <li>기업이 직접 보내는 제안!</li>
+          <li>AI 프로필 대신작성으로 3분 만에 가능!</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 12. 섹션 3 - 허들 제거 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Section 3</span>
+        <h2><span class="accent">"행동하지 않아야 할 이유 제거"</span> 섹션</h2>
+        <p class="lead">설득되었다면 그 다음은 행동 전환. 모든 허들을 제거하라.</p>
+        <h3 style="margin-top: 32px; color: var(--alert);">대표 허들</h3>
+        <ul class="bullet-list">
+          <li>이 업체는 어디야? 믿을만해?</li>
+          <li>사람들이 많이 쓰고 있는 믿을만한 서비스야?</li>
+          <li>얼마나 빨리 보상을 받을 수 있는데?</li>
+          <li>내가 지금 해야 할 게 뭔데? 얼마나 복잡한 건데?</li>
+          <li>다른 서비스보다 좋아? 뭐가 다른데?</li>
+        </ul>
+        <div class="highlight-box">
+          <strong>Social Proof</strong>로 신뢰 형성 + <strong>행동 허들 최소화</strong>로 전환 유도
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 13. 섹션 4 - 수미상관 ============= -->
+    <section class="slide slide-principle">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Section 4</span>
+        <h2><span class="accent">수미상관</span> —<br/>핵심 가치 환기 + 행동 유도</h2>
+        <p class="lead">처음에 약속한 가치를 다시 한 번. 마지막 푸시.</p>
+        <div class="highlight-box" style="text-align: left; margin-top: 48px;">
+          끝까지 본 사람은 이미 마음의 70%가 기울어 있다.<br/>
+          <strong>마지막 한 줄</strong>이 결정을 만든다.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 14. PART 2 DIVIDER ============= -->
+    <section class="slide slide-divider">
+      <div class="slide-inner">
+        <div class="part-number">PART 2</div>
+        <h2>AI로 랜딩페이지<br/><span style="color: var(--primary);">8할이 기획</span></h2>
+        <p class="lead">AI는 그리는 도구일 뿐. 의도는 사람이 만든다.</p>
+      </div>
+    </section>
+
+    <!-- ============= 15. AI는 와이어프레임을 못 그린다 ============= -->
+    <section class="slide slide-principle">
+      <div class="slide-inner">
+        <div class="big-quote">
+          <q>AI는 와이어프레임을 <span class="accent">못 그린다.</span></q>
+          <cite>— 정확히는 그릴 수는 있지만, <strong>"왜 이 순서·이 배치인지"</strong> 라는 의도를 못 만든다.</cite>
+        </div>
+        <p class="lead" style="text-align: center; margin: 48px auto 0;">의도는 사람이 깔아줘야 한다.</p>
+      </div>
+    </section>
+
+    <!-- ============= 16. 좋은 프롬프트 = 기획서 ============= -->
+    <section class="slide slide-principle">
+      <div class="slide-inner">
+        <div class="big-quote">
+          <q>좋은 프롬프트의 <span class="accent">80%</span>는<br/>잘 정리된 기획서 그 자체다.</q>
+        </div>
+        <div class="two-col" style="max-width: 900px; margin: 48px auto 0;">
+          <div class="col-card">
+            <h3 style="color: var(--alert);">❌ 망하는 프롬프트</h3>
+            <p class="col-desc">"예쁘게 만들어줘"</p>
+          </div>
+          <div class="col-card dark">
+            <h3>✅ 작동하는 프롬프트</h3>
+            <p class="col-desc">"이 타깃에게 / 이 메시지를 / 이 순서로 / 이 톤으로 만들어줘"</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 17. LP 기획 4단계 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Workflow</span>
+        <h2>LP 기획 <span class="accent">4단계 순서</span></h2>
+        <p class="lead">이 순서를 깨면 100% 망함.</p>
+        <div class="flow">
+          <div class="flow-step active"><span class="step-tag">STEP 1</span>메시지 위계 정리 — 카피 먼저</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><span class="step-tag">STEP 2</span>페이지 흐름·시선 패턴 설계</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><span class="step-tag">STEP 3</span>섹션 내부 레이아웃 결정</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><span class="step-tag">STEP 4</span>디테일 — 여백·모식도·CTA 카피</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 18. 시선은 패턴대로 움직인다 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Scanning Pattern</span>
+        <h2>사람의 시선은 <span class="accent">패턴대로</span> 움직인다</h2>
+        <p class="lead">방문자는 글을 <strong style="color: var(--gray-950);">읽지 않고 스캔</strong>한다.</p>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-num">8~15<span style="font-size: 0.4em;">초</span></div>
+            <div class="stat-label">모바일 평균 체류</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">F · Z</div>
+            <div class="stat-label">시선 흐름 패턴</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">우하단</div>
+            <div class="stat-label">시선이 머무는 자리</div>
+          </div>
+        </div>
+        <div class="highlight-box">
+          → 시선이 어디로 흐를지 <strong>미리 깔아야</strong> 한다. 와이어프레임 단계의 핵심 작업.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 19. 구조 분류 비교 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Layout Type</span>
+        <h2>LP 구조 — <span class="accent">2가지 분류</span></h2>
+        <div class="two-col">
+          <div class="col-card">
+            <span class="col-tag">상 → 하 흐름</span>
+            <h3>모바일 최적</h3>
+            <p class="col-desc">중앙 정렬, 한 번에 하나의 메시지.</p>
+            <ul>
+              <li><strong>장점:</strong> 집중도 ↑</li>
+              <li><strong>단점:</strong> 정보 밀도 낮음, 스크롤 피로</li>
+              <li><strong>적합:</strong> D2C, 브랜드, 캠페인, 이벤트, Pre-launch</li>
+            </ul>
+          </div>
+          <div class="col-card dark">
+            <span class="col-tag">좌 → 우 흐름</span>
+            <h3>데스크탑 최적</h3>
+            <p class="col-desc">좌상 → 우상 → 좌하 → 우하 대각선 흐름.</p>
+            <ul>
+              <li><strong>장점:</strong> 텍스트+시각 한 시야에, 비교/대조 강함, 정보 밀도 ↑</li>
+              <li><strong>주의:</strong> 좌우 비율 일정해야 통일감</li>
+              <li><strong>적합:</strong> B2B SaaS feature 섹션</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 20. 추상화 & 모식도 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Visualization</span>
+        <h2>추상화 & 개념화 —<br/><span class="accent">이미지·모식도</span>를 잘 써야 한다</h2>
+        <div class="highlight-box">
+          <strong>텍스트 읽는 피로도 = 이탈률.</strong> 추상 개념일수록 시각으로 변환하라.
+        </div>
+        <h3 style="margin-top: 32px;">모식도 잘 그리는 3원칙</h3>
+        <ul class="bullet-list">
+          <li>하나의 모식도 = <strong>하나의 메시지</strong></li>
+          <li><strong>글자가 그림보다 많으면</strong> 망함 — 핵심 단어만 라벨로</li>
+          <li>추상 개념은 <strong>메타포</strong>로 — "AI 매칭"을 그리지 말고 "두 사람이 악수하는 그림"</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 21. PART 3 DIVIDER ============= -->
+    <section class="slide slide-divider">
+      <div class="slide-inner">
+        <div class="part-number">PART 3</div>
+        <h2>꼭 숙지해야 할 것</h2>
+        <p class="lead">Showing · CTA · 카피 — 평균을 차별로 바꾸는 원칙들.</p>
+      </div>
+    </section>
+
+    <!-- ============= 22. 텍스트 양 + 섹션 구성 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Section Structure</span>
+        <h2>각 섹션을 구성하는 <span class="accent">4 요소</span></h2>
+        <p class="lead">텍스트가 많으면 안 된다. 각 섹션은 이 4가지로만 구성.</p>
+        <ul class="step-list">
+          <li><div class="step-num">H1</div><div class="step-content"><strong>헤드라인 메시지</strong><br/><span style="color: var(--gray-600); font-size: 0.9em;">한국어 12~20자. 가치 약속.</span></div></li>
+          <li><div class="step-num">S</div><div class="step-content"><strong>Sub message</strong><br/><span style="color: var(--gray-600); font-size: 0.9em;">한국어 20~40자. 헤드라인 구체화.</span></div></li>
+          <li><div class="step-num">IMG</div><div class="step-content"><strong>메시지가 직관적으로 인지되는 이미지·모식도</strong></div></li>
+          <li><div class="step-num">CTA</div><div class="step-content"><strong>Call To Action</strong><br/><span style="color: var(--gray-600); font-size: 0.9em;">4~10자. 동사로 끝.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 23. Showing not Telling ============= -->
+    <section class="slide slide-principle">
+      <div class="slide-inner">
+        <div class="big-quote">
+          <q><span style="color: var(--alert);">"설명telling"</span>하지 말고<br/><span class="accent">"보여줘야showing"</span> 한다</q>
+          <cite>영업의 기본</cite>
+        </div>
+        <p class="lead" style="text-align: center; margin: 48px auto 0;">
+          "좋습니다!"가 아니라 <strong>"이렇습니다!"</strong><br/>
+          유저 머릿속에서 스스로 "오 좋다!"가 떠오르게 해야 한다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============= 24. Showing 예시 (자동차) ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Example</span>
+        <h2>예시 — "이 자동차는 <span class="accent">빠릅니다</span>"</h2>
+        <p class="lead">이 가치를 어떻게 보여줄 것인가?</p>
+        <div class="two-col">
+          <div class="col-card">
+            <h3 style="color: var(--alert);">❌ Telling</h3>
+            <p class="col-desc" style="font-size: 24px; font-weight: 600;">"빠릅니다"</p>
+          </div>
+          <div class="col-card dark">
+            <h3>✅ Showing</h3>
+            <p class="col-desc"><strong style="color: var(--primary);">얼마나</strong> 빠른지<br/>
+            <strong style="color: var(--primary);">빠르기 때문에</strong> 어떤 이득이 있는지<br/>
+            <strong style="color: var(--primary);">고객이 느낄 수 있게</strong> 한다</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 25. Telling → Showing 변환표 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Copy Conversion</span>
+        <h2>Telling → Showing <span class="accent">변환표</span></h2>
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>❌ Telling</th>
+              <th>✅ Showing</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="bad">AI로 빠르게 만들어드립니다</td><td class="good">프로필 작성 60분 → 3분</td></tr>
+            <tr><td class="bad">많은 분들이 사용 중입니다</td><td class="good">10,847명의 구직자가 사용 중</td></tr>
+            <tr><td class="bad">강력한 기능</td><td class="good">이력서 한 번 등록 = 평균 12개 스카우트</td></tr>
+            <tr><td class="bad">사용이 쉽습니다</td><td class="good">3단계로 끝. 시연 영상 보기</td></tr>
+          </tbody>
+        </table>
+        <div class="highlight-box">
+          규칙: 형용사·부사를 쓰고 싶을 때마다 → <strong>숫자·예시·시각</strong>으로 바꿔라.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 26. 다음 문장이 읽고 싶게 ============= -->
+    <section class="slide slide-principle">
+      <div class="slide-inner">
+        <div class="big-quote">
+          <q>좋은 문장은<br/>다음 문장이 읽고 싶은 문장이다</q>
+        </div>
+        <p class="lead" style="text-align: center; margin: 48px auto 0;">
+          계속해서 다음을 읽고 싶게 만드는 이유를 제시.<br/>
+          <strong>궁금증 유발 · 문제 제기 → 해법 제시</strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============= 27. 섹션 브릿지 카피 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Section Bridge</span>
+        <h2>섹션 간 <span class="accent">다리 놓기</span></h2>
+        <p class="lead">각 섹션 마지막 문장이 다음 섹션을 궁금하게 만들어야 한다.</p>
+        <div class="two-col">
+          <div class="col-card">
+            <h3 style="color: var(--alert);">❌ 닫힌 문장</h3>
+            <p class="col-desc">"이상으로 기능을 마칩니다."</p>
+          </div>
+          <div class="col-card dark">
+            <h3>✅ 다음을 부르는 문장</h3>
+            <p class="col-desc">"그런데 정말 이렇게 빠를까?<br/>직접 써본 사람들 이야기를 들어봅시다."<br/><span style="color: var(--primary); font-size: 0.85em;">→ Testimonials 섹션으로</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 28. CTA — 맥락 매칭 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">CTA · Context Match</span>
+        <h2>CTA — <span class="accent">맥락에 맞느냐</span>가 핵심</h2>
+        <ul class="bullet-list">
+          <li>위에서 글을 읽다가 버튼이 눈에 띄었을 때 — 그 버튼은 <strong>궁금증을 유발한 것에 대한 해답</strong>이 되어야 한다</li>
+          <li>버튼을 누르고 들어갔을 때 — <strong>기대한 페이지가 나타나야</strong> 한다</li>
+          <li>CTA → 클릭 → 도착 페이지의 <strong>흐름(flow)을 보고 튀는 곳이 있으면 수정</strong></li>
+        </ul>
+        <div class="highlight-box">
+          CTA는 <strong>반드시 맥락에 맞게</strong> 설계되어야 한다.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 29. CTA — 반복 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">CTA · Repetition</span>
+        <h2>CTA는 페이지에 <span class="accent">2~4번 반복</span></h2>
+        <p class="lead">사람마다 결심하는 순간이 다르기 때문.</p>
+        <ul class="step-list">
+          <li><div class="step-num">1</div><div class="step-content"><strong>Hero</strong> 직후 — 첫 번째 결심 기회</div></li>
+          <li><div class="step-num">2</div><div class="step-content"><strong>Features</strong> 후 — 가치 이해 직후</div></li>
+          <li><div class="step-num">3</div><div class="step-content"><strong>Pricing</strong> 내부 — 가격 확인 직후</div></li>
+          <li><div class="step-num">4</div><div class="step-content"><strong>Final CTA</strong> — 마지막 푸시</div></li>
+        </ul>
+        <div class="highlight-box">
+          결심 순간 손 닿는 곳에 CTA가 없으면 → <strong style="color: var(--alert);">이탈.</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 30. PART 4 DIVIDER ============= -->
+    <section class="slide slide-divider">
+      <div class="slide-inner">
+        <div class="part-number">PART 4</div>
+        <h2>AI로 랜딩페이지<br/><span style="color: var(--primary);">뽑기 실무</span></h2>
+        <p class="lead">AI에게 무엇을 어떻게 줄지 — 6 레이어 체크리스트.</p>
+      </div>
+    </section>
+
+    <!-- ============= 31. 6 레이어 개요 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">6 Layer Checklist</span>
+        <h2>AI 프롬프팅에 필요한 <span class="accent">6 레이어</span></h2>
+        <ul class="step-list">
+          <li><div class="step-num">1</div><div class="step-content"><strong>WHY</strong> — 타겟 + 목적 + CTA</div></li>
+          <li><div class="step-num">2</div><div class="step-content"><strong>WHAT</strong> — 섹션별 메시지·카피</div></li>
+          <li><div class="step-num">3</div><div class="step-content"><strong>HOW</strong> — 구조 & 와이어프레임</div></li>
+          <li><div class="step-num">4</div><div class="step-content"><strong>LOOK</strong> — 디자인 시스템</div></li>
+          <li><div class="step-num">5</div><div class="step-content"><strong>REFERENCE</strong> — 레퍼런스 LP</div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 32. Layer 1 - WHY ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Layer 1</span>
+        <h2><span class="accent">WHY</span> — 타겟 & 목적</h2>
+        <ul class="checklist">
+          <li>타겟 페르소나 <span class="arrow">→</span></li>
+          <li>방문 맥락 (어디서 어떻게 진입)<span class="arrow">→</span></li>
+          <li>&nbsp;&nbsp;&nbsp;&nbsp;- 디바이스</li>
+          <li>&nbsp;&nbsp;&nbsp;&nbsp;- 유입 채널</li>
+          <li>&nbsp;&nbsp;&nbsp;&nbsp;- 진입 직전 본 메시지(광고 카피)</li>
+          <li>페이지의 단일 목적 <span class="arrow">→</span></li>
+          <li>&nbsp;&nbsp;&nbsp;&nbsp;(예: 회원가입 / 데모 신청 / 다운로드 / 이메일 수집)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 33. Layer 2 - WHAT ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Layer 2</span>
+        <h2><span class="accent">WHAT</span> — 섹션별 메시지·카피</h2>
+        <p class="lead">각 섹션은 H1 / Sub / 이미지·모식도 / CTA 4 요소로 구성.</p>
+        <div class="two-col">
+          <div class="col-card">
+            <span class="col-tag">Hero 섹션</span>
+            <ul>
+              <li><strong>H1</strong></li>
+              <li><strong>Sub message</strong></li>
+              <li><strong>이미지·개념 모식도</strong></li>
+              <li><strong>CTA</strong></li>
+            </ul>
+          </div>
+          <div class="col-card">
+            <span class="col-tag">솔루션 섹션</span>
+            <ul>
+              <li><strong>H1</strong></li>
+              <li><strong>Sub message</strong></li>
+              <li><strong>이미지·개념 모식도</strong></li>
+              <li><strong>CTA</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 34. Layer 3 - HOW ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Layer 3</span>
+        <h2><span class="accent">HOW</span> — 구조 & 와이어프레임</h2>
+        <ul class="checklist">
+          <li>섹션 순서 (위에서 아래로) <span class="arrow">→</span></li>
+          <li>&nbsp;&nbsp;&nbsp;&nbsp;1. Hero</li>
+          <li>&nbsp;&nbsp;&nbsp;&nbsp;2. Social Proof</li>
+          <li>&nbsp;&nbsp;&nbsp;&nbsp;3. ...</li>
+          <li>&nbsp;</li>
+          <li>와이어프레임 첨부 <span class="arrow">→</span></li>
+          <li>&nbsp;&nbsp;&nbsp;&nbsp;(텍스트 / 스케치 사진 / Figma 링크)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 35. Layer 4 - LOOK ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Layer 4</span>
+        <h2><span class="accent">LOOK</span> — 디자인 시스템</h2>
+        <p class="lead">그룹바이 디자인 시스템 그대로 → 일관성 + 차별점.</p>
+        <ul class="bullet-list">
+          <li><code>tokens.md</code> — 컬러 · 타이포 · spacing · radius · shadow</li>
+          <li><code>components.md</code> — 버튼 · 입력 · 카드 · 칩 · 뱃지 스펙</li>
+          <li><code>guidelines.md</code> — 어떤 컴포넌트를 언제 쓸지</li>
+          <li><code>landing-tokens.md</code> — Display 타이포, Section spacing, Gradient</li>
+          <li><code>landing-guidelines.md</code> — LP 섹션 구조, 메시지 전략</li>
+          <li><code>landing-scroll-effects.md</code> — Fade-in, Sticky, Parallax</li>
+          <li><code>landing-copy-guidelines.md</code> — 카피 프레임워크, 어휘</li>
+          <li><code>landing-knowledge.md</code> — LP 작업 입구 파일</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 36. Layer 5 - REFERENCE ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Layer 5</span>
+        <h2><span class="accent">REFERENCE</span> — 레퍼런스 LP</h2>
+        <div class="two-col">
+          <div class="col-card">
+            <span class="col-tag">데스크탑 좌 → 우</span>
+            <h3>토스</h3>
+            <p class="col-desc"><a href="https://toss.im" style="color: var(--primary5);">https://toss.im</a></p>
+            <p class="col-desc" style="margin-top: 12px;">강한 타이포, 풀스크린 임팩트, 한국어 H1</p>
+          </div>
+          <div class="col-card">
+            <span class="col-tag">모바일 상 → 하</span>
+            <h3>삼쩜삼</h3>
+            <p class="col-desc"><a href="https://www.3o3.co.kr" style="color: var(--primary5);">https://www.3o3.co.kr</a></p>
+            <p class="col-desc" style="margin-top: 12px;">모바일 선형 내러티브, 큰 숫자 활용</p>
+          </div>
+        </div>
+        <div class="col-card" style="margin-top: 24px;">
+          <span class="col-tag">모바일 · 프로모션</span>
+          <h3>패스트캠퍼스</h3>
+          <p class="col-desc"><a href="https://fastcampus.co.kr/data_online_svvibecoding" style="color: var(--primary5);">fastcampus.co.kr/...</a></p>
+          <p class="col-desc" style="margin-top: 12px;">긴급성, 후킹 보상, 가격 강조 — 강의·이벤트 LP 모범</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 37. md 파일 구성 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">MD Files</span>
+        <h2>이번 강의에서 가져갈 <span class="accent">md 파일 묶음</span></h2>
+        <ul class="bullet-list">
+          <li>✅ 랜딩페이지 카피 메시지 쓰는 가이드라인 md</li>
+          <li>✅ 랜딩페이지 이해도 높이는 가이드라인 md</li>
+          <li>✅ 그룹바이 공통 디자인시스템 md</li>
+          <li>✅ 랜딩페이지 레퍼런스 기반 디자인 시스템 md</li>
+          <li style="color: var(--alert);"><strong>📌 랜딩페이지 내용 md</strong><span class="sub">← 이건 사용자가 직접 채워넣어야 하는 항목</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============= 38. PART 5 DIVIDER ============= -->
+    <section class="slide slide-divider">
+      <div class="slide-inner">
+        <div class="part-number">PART 5</div>
+        <h2>제작 예시</h2>
+        <p class="lead">강의 내용 그대로, AI에게 의뢰해서 만든 실제 LP.</p>
+      </div>
+    </section>
+
+    <!-- ============= 39. 제작 예시 ============= -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Live Demo</span>
+        <h2>실제로 뽑은 <span class="accent">LP 2 버전</span></h2>
+        <div class="two-col">
+          <div class="col-card">
+            <span class="col-tag">데스크탑 우선</span>
+            <h3>강의 내용만 가지고 제작</h3>
+            <p class="col-desc">md 파일 없이, 기획 내용만으로 만든 1차 결과물</p>
+            <a href="https://groupbysteve.github.io/ai-lp-seminar/" target="_blank" class="demo-link" style="margin-top: 16px;">데스크탑 버전 보기</a>
+          </div>
+          <div class="col-card dark">
+            <span class="col-tag">모바일 + 데스크탑</span>
+            <h3>md 파일 기반 제작</h3>
+            <p class="col-desc">우리가 만든 디자인 시스템 md 묶음을 그대로 사용한 2차 결과물</p>
+            <a href="https://groupbysteve.github.io/ai-landing-seminar/" target="_blank" class="demo-link" style="margin-top: 16px; background: var(--primary); color: var(--gray-w);">반응형 버전 보기</a>
+          </div>
+        </div>
+        <div class="highlight-box">
+          <strong>차이를 직접 비교해보세요.</strong> md 파일 유무가 결과물에 어떤 영향을 주는지.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 40. PART 6 DIVIDER ============= -->
+    <section class="slide slide-divider">
+      <div class="slide-inner">
+        <div class="part-number">PART 6</div>
+        <h2>성과 분석</h2>
+        <p class="lead">만드는 게 끝이 아니다. 측정이 시작이다.</p>
+      </div>
+    </section>
+
+    <!-- ============= 41. 성과 분석 ============= -->
+    <section class="slide slide-principle">
+      <div class="slide-inner">
+        <div class="big-quote">
+          <q>항상, <span class="accent">항상!</span><br/>측정 · 개선해야 한다.</q>
+        </div>
+        <div class="highlight-box" style="margin-top: 48px; text-align: left; max-width: 700px; margin-left: auto; margin-right: auto;">
+          <strong>Microsoft Clarity</strong> 로 관찰<br/>
+          → 스크롤 깊이, 클릭 히트맵, 이탈 지점, 세션 녹화<br/>
+          → 데이터를 보고 LP의 어느 섹션이 막히는지 찾아 개선
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 42. 마무리 ============= -->
+    <section class="slide slide-principle">
+      <div class="slide-inner">
+        <div class="big-quote">
+          <q>LP는 낯선 사람과의 대화다.<br/>
+          그 사람의 의심을 <span class="accent">푸는 순서</span>로,<br/>
+          그 사람이 <span class="accent">읽을 수 있게</span> 짧게,<br/>
+          그 사람이 <span class="accent">행동할 수 있게</span> 길을 깔아라.</q>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= 43. 감사합니다 ============= -->
+    <section class="slide slide-cover">
+      <div class="slide-inner">
+        <span class="slide-eyebrow">Thank You</span>
+        <h1>질문 있으시면<br/><span class="accent">언제든.</span></h1>
+        <p class="lead" style="margin-top: 32px;">강의 자료 + md 파일 묶음 + 실제 LP HTML 모두 평생 소장.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============= CONTROLS ============= -->
+  <div class="deck-controls">
+    <button class="nav-btn" id="prevBtn" aria-label="이전">←</button>
+    <span class="counter" id="counter">1 / 1</span>
+    <button class="nav-btn" id="nextBtn" aria-label="다음">→</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const total = slides.length;
+    let current = 0;
+
+    function show(idx, dir) {
+      idx = Math.max(0, Math.min(total - 1, idx));
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'prev');
+        if (i === idx) s.classList.add('active');
+        else if (i < idx) s.classList.add('prev');
+      });
+      current = idx;
+      counter.textContent = `${idx + 1} / ${total}`;
+      progressBar.style.width = `${((idx + 1) / total) * 100}%`;
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === total - 1;
+      // Update hash so user can bookmark a slide
+      history.replaceState(null, '', `#${idx + 1}`);
+    }
+
+    function next() { show(current + 1); }
+    function prev() { show(current - 1); }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'PageDown':
+          e.preventDefault(); next(); break;
+        case 'ArrowLeft':
+        case 'PageUp':
+          e.preventDefault(); prev(); break;
+        case ' ':
+          e.preventDefault();
+          e.shiftKey ? prev() : next();
+          break;
+        case 'Home':
+          e.preventDefault(); show(0); break;
+        case 'End':
+          e.preventDefault(); show(total - 1); break;
+        case 'f':
+        case 'F':
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+          else document.exitFullscreen();
+          break;
+      }
+    });
+
+    // Click navigation
+    prevBtn.addEventListener('click', prev);
+    nextBtn.addEventListener('click', next);
+
+    // Touch swipe (mobile)
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 50) {
+        dx < 0 ? next() : prev();
+      }
+    }, { passive: true });
+
+    // Initial: read hash if present
+    const initial = parseInt(location.hash.slice(1)) - 1;
+    show(isNaN(initial) ? 0 : initial);
+  </script>
+</body>
+</html>
